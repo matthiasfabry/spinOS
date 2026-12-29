@@ -73,8 +73,13 @@ and have only few astrometric measurements; this is however, a frequentist appro
 You can minimize the model to the selected data with the minimize button, selecting a method first.
 Levenberg-Marquardt does local non-linear least squares minimization, while basinhopping tries to find a global minimum
 by iterating local Nelder-Mead simplex minimizations. Note that basinhopping can take considerably longer with lots of
-free parameters. After minimization, errors are estimated as the diagonal elements of the
-correlation matrix.
+free parameters.
+
+When a covariance matrix is available, the reported parameter uncertainties are the square roots
+of its diagonal entries. By default, **Scale covariance by reduced chi-square** multiplies the
+covariance matrix by the reduced chi-square. Uncheck this option if you trust the absolute
+uncertainties of your measurements. This changes the reported uncertainties without changing
+the best fit.
 
 ## MCMC
 To better estimate uncertainties (taking into account correlations), you can go to the MCMC tab.

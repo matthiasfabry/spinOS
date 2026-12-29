@@ -347,7 +347,8 @@ def print_error_estimates(mcmc_results, params):
 
 
 def LMminimizer(guess_dict: dict, data_dict: dict, method: str = 'leastsq', hops: int = 10,
-                as_weight: float = None, lock_g: bool = None, lock_q: bool = None):
+                as_weight: float = None, lock_g: bool = None, lock_q: bool = None,
+                scale_covar: bool = True):
     """
     Minimizes the provided data to a binary star model, with initial
     provided guesses
@@ -359,6 +360,7 @@ def LMminimizer(guess_dict: dict, data_dict: dict, method: str = 'leastsq', hops
     :param lock_g: boolean to indicate whether to lock gamma1 to gamma2
     :param lock_q: boolean to indicate whether to lock k2 to k1/q, and that q is supplied rather
     than k2 in that field.
+    :param scale_covar: whether to scale the covariance matrix by the reduced chi-square.
     :return: result from the lmfit minimization routine. It is a
     MinimizerResult object.
     """
@@ -372,7 +374,8 @@ def LMminimizer(guess_dict: dict, data_dict: dict, method: str = 'leastsq', hops
         constrain_total_mass_from_rvs(params)
 
     # build a minimizer object
-    minimizer = lm.Minimizer(fcn2min, params, fcn_args=(rv1s, rv2s, aas, context, as_weight))
+    minimizer = lm.Minimizer(fcn2min, params, fcn_args=(rv1s, rv2s, aas, context, as_weight),
+                             scale_covar=scale_covar)
     print('Starting Minimization with {}{}{}...'.format('primary RV data, ' if context.has_rv1 else '',
                                                         'secondary RV data, ' if context.has_rv2 else '',
                                                         'astrometric data' if context.has_as else ''))

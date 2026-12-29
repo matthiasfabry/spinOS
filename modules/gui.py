@@ -403,6 +403,7 @@ class SpinOSGUI:
         self.minresult = None
         self.didmcmc = False
         self.method = tk.StringVar(value='leastsq')
+        self.scale_covar = tk.BooleanVar(value=True)
         self.redchisq = tk.DoubleVar()
         self.dof = tk.IntVar()
         self.steps = tk.IntVar(value=1000)
@@ -433,6 +434,8 @@ class SpinOSGUI:
         self.hops_label.grid(row=2, column=2)
         self.hops_entry = ttk.Entry(methodframe, textvariable=self.hops, width=5, state=tk.DISABLED)
         self.hops_entry.grid(row=2, column=3)
+        ttk.Checkbutton(methodframe, text='Scale covariance by reduced chi-square',
+                        variable=self.scale_covar).grid(row=3, columnspan=4)
         methodframe.pack()
 
         otherminframe = ttk.Frame(min_frame)
@@ -1000,13 +1003,9 @@ class SpinOSGUI:
                     w = self.custom_as_weight.get()
                 else:
                     w = None
-                self.minresult, rms_rv1, rms_rv2, rms_as = spm.LMminimizer(self.guess_dict,
-                                                                           data_dict,
-                                                                           self.method.get(),
-                                                                           self.hops.get(),
-                                                                           w,
-                                                                           self.lock_gs.get(),
-                                                                           self.q_mode.get())
+                self.minresult, rms_rv1, rms_rv2, rms_as = spm.LMminimizer(
+                    self.guess_dict, data_dict, self.method.get(), self.hops.get(), w,
+                    self.lock_gs.get(), self.q_mode.get(), scale_covar=self.scale_covar.get())
                 self.minimization_run_number += 1
                 self.toggle(self.min_save_button, True)
                 pars = self.minresult.params
